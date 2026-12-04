@@ -1,0 +1,98 @@
+// Siri MATEMATIK TAHUN 5 (34 episod). Pilih episod dalam menu di atas kanvas.
+// Gambar & skrip dimuat dari folder matematik/ dalam repo ini.
+(function(){
+const W=1080,H=1920,LS='m5_ep',pad=n=>String(n).padStart(2,'0');
+// keadaan dikongsi antara semua salinan skrip (app boleh memuat adegan lebih sekali)
+const G=window.__M5=window.__M5||{EP:null,IM:[],LIST:null,cur:+(localStorage.getItem(LS)||1)||1,insts:new Set()};
+const $=id=>document.getElementById(id);
+const say=m=>{try{st(m)}catch(e){const s=$('st');if(s)s.textContent=m}};
+
+async function bin(p){return await window.getBin(p)}
+async function json(p){return JSON.parse(new TextDecoder().decode(await bin(p)))}
+async function img(p){
+  const b=new Blob([await bin(p)],{type:'image/webp'});
+  if(window.createImageBitmap)return await createImageBitmap(b);
+  return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(b)});
+}
+function scriptText(){return G.EP.lines.map(l=>l.t).join('\n')}
+function setScript(){const s=$('script');if(s&&G.EP)s.value=scriptText()}
+
+async function loadEp(n,status){
+  status&&status('Memuat EP'+pad(n)+'...');
+  const e=await json('matematik/ep'+pad(n)+'.json');
+  let done=0;
+  const ims=await Promise.all(Array.from({length:e.imgs},(_,k)=>img('matematik/ep'+pad(n)+'/'+pad(k)+'.webp').then(x=>{done++;status&&status('Memuat gambar EP'+pad(n)+' '+done+'/'+e.imgs);return x})));
+  G.EP=e;G.IM=ims;G.cur=n;try{localStorage.setItem(LS,String(n))}catch(_){}
+  for(const v of G.insts){v.duration=e.lines.length;v.beats=Array.from({length:e.lines.length+1},(_,i)=>i)}
+}
+
+async function picker(){
+  const old=$('m5pick');if(old)old.remove();
+  if(!G.LIST){try{G.LIST=await json('matematik/senarai.json')}catch(e){G.LIST=Array.from({length:34},(_,i)=>({n:i+1,t:''}))}}
+  const box=document.createElement('div');box.className='w';box.id='m5pick';
+  box.innerHTML='<div style="display:flex;gap:8px"><button id="m5prev" style="flex:0 0 56px">◀</button><select id="m5sel" style="flex:1"></select><button id="m5next" style="flex:0 0 56px">▶</button></div>';
+  document.body.insertBefore(box,document.body.firstChild);
+  const sel=$('m5sel');
+  G.LIST.forEach(x=>sel.add(new Option('EP'+pad(x.n)+(x.t?' · '+x.t:''),x.n)));
+  sel.value=G.cur;
+  const go=async n=>{
+    if(n<1||n>G.LIST.length)return;
+    sel.value=n;
+    try{stop()}catch(e){}
+    try{await loadEp(n,say)}catch(e){say('Gagal muat EP'+pad(n)+': '+e.message);return}
+    setScript();
+    try{abuf=null;cues=null;vBuf=null;vCues=null}catch(e){}
+    try{frame(0)}catch(e){}
+    say('EP'+pad(n)+' sedia ('+G.EP.lines.length+' ayat). Tekan Jana Suara, kemudian Rakam & Simpan.');
+  };
+  sel.onchange=()=>go(+sel.value);
+  $('m5prev').onclick=()=>go(G.cur-1);
+  $('m5next').onclick=()=>go(G.cur+1);
+}
+
+function wrap(c,t,maxw){
+  const out=[];let line='';
+  for(const w of t.split(' ')){const s=line?line+' '+w:w;if(c.measureText(s).width>maxw&&line){out.push(line);line=w}else line=s}
+  if(line)out.push(line);return out;
+}
+function caption(c,t){
+  if(!t)return;
+  let size=50,lines;
+  for(;;){c.font='800 '+size+'px system-ui,Arial,sans-serif';lines=wrap(c,t,940);if(lines.length<=3||size<=38)break;size-=3}
+  const lh=size*1.3,h=lines.length*lh,y0=1440;
+  c.fillStyle='rgba(20,24,40,.88)';
+  c.beginPath();if(c.roundRect)c.roundRect(40,y0-18,W-80,h+36,30);else c.rect(40,y0-18,W-80,h+36);c.fill();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  lines.forEach((l,i)=>c.fillText(l,W/2,y0+lh*i+lh/2));
+}
+
+function draw(c,t,w,h){
+  c.save();c.scale(w/W,h/H);
+  c.fillStyle='#FFFDF6';c.fillRect(0,0,W,H);
+  const EP=G.EP,IM=G.IM;
+  if(!EP||!IM.length){c.fillStyle='#333';c.font='700 56px system-ui';c.textAlign='center';c.fillText('Memuat...',W/2,H/2);c.restore();return}
+  const n=EP.lines.length,i=Math.max(0,Math.min(n-1,Math.floor(t))),f=Math.max(0,t-i);
+  const L=EP.lines[i],im=IM[L.k],pk=i>0?EP.lines[i-1].k:L.k;
+  if(pk!==L.k&&f<.22){
+    const a=f/.22,e=1-Math.pow(1-a,3);
+    c.drawImage(IM[pk],0,0,W,H);
+    c.globalAlpha=e;c.drawImage(im,0,(1-e)*40,W,H);c.globalAlpha=1;
+  }else c.drawImage(im,0,0,W,H);
+  if(!this.hideLabels)caption(c,L.c);
+  c.restore();
+}
+
+const V={width:W,height:H,fps:30,duration:1,loop:false,beats:[0,1],hideLabels:false,draw,
+  async ready(status){
+    await picker();
+    if(!G.EP||G.EP.n!==G.cur)await loadEp(G.cur,status);
+    else for(const v of G.insts){v.duration=G.EP.lines.length;v.beats=Array.from({length:G.EP.lines.length+1},(_,i)=>i)}
+    // app memuat skrip.txt selepas ready(); ganti dengan skrip episod terpilih
+    let k=0;const iv=setInterval(()=>{k++;const s=$('st');
+      if((s&&/^Siap dimuatkan/.test(s.textContent))||k>60){clearInterval(iv);setScript();
+        if(s&&k<=60)say('EP'+pad(G.cur)+' · '+G.EP.title+' sedia ('+G.EP.lines.length+' ayat). Tekan Jana Suara, kemudian Rakam & Simpan.')}},250);
+  }
+};
+G.insts.add(V);
+window.VIDEO=V;
+})();
