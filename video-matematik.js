@@ -68,6 +68,11 @@ function wavB64(buf){
   const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
   return btoa(s);
 }
+async function existing(t){ // {'EP01.wav':sha,...} dalam suara/
+  const repo=(($('repo')||{}).value||'').trim()||'zarouqs-rgb/jambatan';
+  const r=await fetch('https://api.github.com/repos/'+repo+'/contents/suara?ref=matematik&_='+Date.now(),{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'});
+  const o={};if(r.ok)for(const f of await r.json())o[f.name]=f.sha;return o;
+}
 async function upload(){
   const t=(localStorage.getItem('m5_tok')||'').trim(),buf=curBuf();
   if(!t)throw new Error('isi Token GitHub dahulu');
@@ -75,8 +80,10 @@ async function upload(){
   const repo=(($('repo')||{}).value||'').trim()||'zarouqs-rgb/jambatan',br='matematik',path='suara/EP'+pad(G.cur)+'.wav';
   const api='https://api.github.com/repos/'+repo+'/contents/'+path,h={Authorization:'Bearer '+t,Accept:'application/vnd.github+json'};
   ust('Menghantar EP'+pad(G.cur)+' ('+buf.duration.toFixed(0)+' saat)...');
-  let sha;const g=await fetch(api+'?ref='+br+'&_='+Date.now(),{headers:h,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;
-  const r=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'Suara EP'+pad(G.cur),content:wavB64(buf),branch:br,sha})});
+  const content=wavB64(buf),ex=await existing(t);
+  const put=sha=>fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'Suara EP'+pad(G.cur),content,branch:br,sha})});
+  let r=await put(ex[path.split('/')[1]]);
+  if(r.status===422||r.status===409){const ex2=await existing(t);r=await put(ex2[path.split('/')[1]])}
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('GitHub '+r.status+' '+(j.message||''))}
   ust('✓ Suara EP'+pad(G.cur)+' dihantar ke GitHub. Beritahu Claude.');
 }
@@ -86,7 +93,9 @@ async function runAll(go){
   if(!(localStorage.getItem('m5_tok')||'').trim())throw new Error('isi Token GitHub dahulu');
   const last=Math.min(34,+$('m5to').value||34);
   window.__m5batch=1;try{
+  const have=await existing((localStorage.getItem('m5_tok')||'').trim());
   for(let n=G.cur;n<=last;n++){
+    if(have['EP'+pad(n)+'.wav']){ust('EP'+pad(n)+' sudah ada di GitHub, langkau.');continue}
     await go(n);
     ust('EP'+pad(n)+': menjana suara...');
     for(let a=0;;a++){
