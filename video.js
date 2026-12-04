@@ -30,7 +30,10 @@ async function picker(){
   const old=$('m5pick');if(old)old.remove();
   if(!G.LIST){try{G.LIST=await json('matematik/senarai.json')}catch(e){G.LIST=Array.from({length:34},(_,i)=>({n:i+1,t:''}))}}
   const box=document.createElement('div');box.className='w';box.id='m5pick';
-  box.innerHTML='<div style="display:flex;gap:8px"><button id="m5prev" style="flex:0 0 56px">◀</button><select id="m5sel" style="flex:1"></select><button id="m5next" style="flex:0 0 56px">▶</button></div>';
+  box.innerHTML='<div style="display:flex;gap:8px"><button id="m5prev" style="flex:0 0 56px">◀</button><select id="m5sel" style="flex:1"></select><button id="m5next" style="flex:0 0 56px">▶</button></div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px"><button id="m5up" style="flex:1">⬆ Hantar suara ke GitHub</button><button id="m5all" class="p" style="flex:1">Jana &amp; hantar semua</button></div>'+
+    '<details style="margin-top:8px"><summary>Token GitHub (sekali sahaja)</summary><label>Token (fine-grained, repo jambatan, Contents: Read and write). Disimpan dalam telefon ini sahaja.</label><input id="m5tok" type="password" autocomplete="off"><label>Jana semua: hingga EP</label><input id="m5to" type="number" min="1" max="34" value="34"></details>'+
+    '<div id="m5ust" style="font-size:13px;color:#9fb0c2;text-align:center;margin-top:6px"></div>';
   document.body.insertBefore(box,document.body.firstChild);
   const sel=$('m5sel');
   G.LIST.forEach(x=>sel.add(new Option('EP'+pad(x.n)+(x.t?' · '+x.t:''),x.n)));
@@ -46,9 +49,56 @@ async function picker(){
     say('EP'+pad(n)+' sedia ('+G.EP.lines.length+' ayat). Tekan Jana Suara, kemudian Rakam & Simpan.');
   };
   sel.onchange=()=>go(+sel.value);
+  const tok=$('m5tok');tok.value=localStorage.getItem('m5_tok')||'';tok.oninput=()=>{try{localStorage.setItem('m5_tok',tok.value.trim())}catch(e){}};
+  $('m5up').onclick=()=>upload().catch(e=>ust('Gagal hantar: '+e.message,1));
+  $('m5all').onclick=()=>runAll(go).catch(e=>ust('Berhenti: '+e.message,1));
   $('m5prev').onclick=()=>go(G.cur-1);
   $('m5next').onclick=()=>go(G.cur+1);
 }
+
+// ---------- hantar suara ke GitHub (cabang matematik, folder suara/) ----------
+const ust=(m,e)=>{const u=$('m5ust');if(u){u.textContent=m;u.style.color=e?'#ff8a8a':'#9fb0c2'}};
+function curBuf(){try{return abuf}catch(e){return null}}
+function wavB64(buf){
+  const d=buf.getChannelData(0),rate=buf.sampleRate,n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+  const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+  return btoa(s);
+}
+async function upload(){
+  const t=(localStorage.getItem('m5_tok')||'').trim(),buf=curBuf();
+  if(!t)throw new Error('isi Token GitHub dahulu');
+  if(!buf)throw new Error('jana suara dahulu');
+  const repo=(($('repo')||{}).value||'').trim()||'zarouqs-rgb/jambatan',br='matematik',path='suara/EP'+pad(G.cur)+'.wav';
+  const api='https://api.github.com/repos/'+repo+'/contents/'+path,h={Authorization:'Bearer '+t,Accept:'application/vnd.github+json'};
+  ust('Menghantar EP'+pad(G.cur)+' ('+buf.duration.toFixed(0)+' saat)...');
+  let sha;const g=await fetch(api+'?ref='+br+'&_='+Date.now(),{headers:h,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;
+  const r=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'Suara EP'+pad(G.cur),content:wavB64(buf),branch:br,sha})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error('GitHub '+r.status+' '+(j.message||''))}
+  ust('✓ Suara EP'+pad(G.cur)+' dihantar ke GitHub. Beritahu Claude.');
+}
+const waitSt=(re,ms)=>new Promise((res,rej)=>{const t0=Date.now(),iv=setInterval(()=>{const s=($('st')||{}).textContent||'';
+  if(re.test(s)){clearInterval(iv);res(s)}else if(/^(Suara \d|Tiada audio|Isi skrip)/.test(s)||Date.now()-t0>ms){clearInterval(iv);rej(new Error(s||'masa tamat'))}},400)});
+async function runAll(go){
+  if(!(localStorage.getItem('m5_tok')||'').trim())throw new Error('isi Token GitHub dahulu');
+  const last=Math.min(34,+$('m5to').value||34);
+  window.__m5batch=1;try{
+  for(let n=G.cur;n<=last;n++){
+    await go(n);
+    ust('EP'+pad(n)+': menjana suara...');
+    $('voice').click();
+    await waitSt(/^Suara siap/,600000);
+    await upload();
+  }
+  ust('✓ Siap hingga EP'+pad(last)+'. Beritahu Claude.');
+  }finally{window.__m5batch=0}
+}
+// auto hantar selepas Jana Suara jika token ada
+if(!window.__m5iv){let lastSt='';window.__m5iv=setInterval(()=>{const s=($('st')||{}).textContent||'';if(s!==lastSt){lastSt=s;
+  if(/^Suara siap/.test(s)&&!window.__m5busy&&(localStorage.getItem('m5_tok')||'').trim()&&!(window.__m5batch)){window.__m5busy=1;upload().catch(e=>ust('Gagal hantar: '+e.message,1)).finally(()=>window.__m5busy=0)}}},500);}
 
 function wrap(c,t,maxw){
   const out=[];let line='';
