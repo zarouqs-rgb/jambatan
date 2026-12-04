@@ -89,8 +89,17 @@ async function runAll(go){
   for(let n=G.cur;n<=last;n++){
     await go(n);
     ust('EP'+pad(n)+': menjana suara...');
-    $('voice').click();
-    await waitSt(/^Suara siap/,600000);
+    for(let a=0;;a++){
+      $('voice').click();
+      try{await waitSt(/^Suara siap/,600000);break}
+      catch(e){
+        if(a>=5)throw e;
+        // contoh: keluar dari app -> Canvas beri 401; tunggu app dibuka semula, kemudian cuba lagi
+        ust('EP'+pad(n)+' tersangkut ('+e.message.slice(0,40)+'). Akan cuba semula bila app dibuka...',1);
+        while(document.hidden)await new Promise(r=>setTimeout(r,1000));
+        await new Promise(r=>setTimeout(r,5000));
+      }
+    }
     await upload();
   }
   ust('✓ Siap hingga EP'+pad(last)+'. Beritahu Claude.');
