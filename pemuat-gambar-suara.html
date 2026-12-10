@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jambatan Claude: Suara + Gambar</title></head><body style="background:#0f111a;color:#fff;font-family:sans-serif;padding:20px"><p id="m">Memuat Jambatan…</p><script>
+(function(){var U=["https://raw.githubusercontent.com/zarouqs-rgb/jambatan/main/gambar-suara.html","https://cdn.jsdelivr.net/gh/zarouqs-rgb/jambatan@main/gambar-suara.html"];
+function addScript(s){return new Promise(function(ok){var n=document.createElement("script");if(s.src){n.src=s.src;n.onload=ok;n.onerror=ok;document.head.appendChild(n)}else{n.textContent=s.textContent;document.body.appendChild(n);ok()}})}
+function run(t){var d=new DOMParser().parseFromString(t,"text/html"),b=document.body,S=[].slice.call(d.querySelectorAll("script"));
+S.forEach(function(s){s.parentNode.removeChild(s)});
+[].slice.call(d.head.querySelectorAll("style")).forEach(function(s){document.head.appendChild(document.importNode(s,true))});
+b.removeAttribute("style");b.innerHTML=d.body.innerHTML;
+S.reduce(function(p,s){return p.then(function(){return addScript(s)})},Promise.resolve())}
+function go(i){if(i>=U.length){document.getElementById("m").textContent="Gagal memuat app. Semak sambungan.";return}
+fetch(U[i]+"?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf("</html>")<0)throw 0;return t}).then(run,function(){go(i+1)})}
+go(0)})();
+</script></body></html>
