@@ -330,6 +330,8 @@ function safeOut(t){
 }
 
 /* ---------- Audio & suara ---------- */
+/* Sebutan: "AI" dibaca "A-I" (Putra uji 11 Dis 2026). Hanya teks yang dibaca; sari kata kekal "AI". */
+const sebutAI=t=>String(t).replace(/\bAI\b/g,"A-I");
 let ac=null,gain=null,analyser=null,abuf=null,curSrc=null,playing=false,muted=false,fakeMouth=false,geminiCool=0;
 async function ensureAudio(){
   if(!ac){
@@ -353,7 +355,7 @@ function planSegs(text,pre){
   return out;
 }
 async function fetchTTS(text){
-  const body={contents:[{parts:[{text:S.voiceStyle+': '+text}]}],
+  const body={contents:[{parts:[{text:S.voiceStyle+': '+sebutAI(text)}]}],
     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:S.voice}}}}};
   const j=await gem(S.ttsModel,body);
   const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
@@ -394,7 +396,7 @@ function logV(w){if(w!==lastV){lastV=w;log('Suara digunakan: '+w)}}
 function speakBrowser(text){
   return new Promise(res=>{
     if(!window.speechSynthesis){res();return}
-    const u=new SpeechSynthesisUtterance(text);
+    const u=new SpeechSynthesisUtterance(sebutAI(text));
     const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ms-MY';
     logV('komputer: '+(v?v.name+' ['+v.lang+']':'tiada (lalai)'));
     u.rate=S.rate||1;u.volume=muted?0:1;planGest(text,text.length*.065/(S.rate||1));

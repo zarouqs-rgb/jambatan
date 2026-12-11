@@ -93,7 +93,7 @@ function say(t,force){
   try{
     if(!window.speechSynthesis||$('#voiceOn').value!=='1')return;
     if(vq>=2&&!force)return;
-    const u=new SpeechSynthesisUtterance(String(t).replace(/[^\p{L}\p{N} ,.!?\-]/gu,' '));
+    const u=new SpeechSynthesisUtterance(String(t).replace(/\bAI\b/g,"A-I").replace(/[^\p{L}\p{N} ,.!?\-]/gu,' '));
     const v=msVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ms-MY';
     u.rate=1.08;u.pitch=1.05;
     vq++;u.onend=u.onerror=()=>{vq=Math.max(0,vq-1)};

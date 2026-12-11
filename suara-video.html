@@ -250,7 +250,7 @@ async function ttsText(joined){
   if(cache.has(k)) return cache.get(k);
   let p=null,why='';
   for(let t=0;t<3&&!p;t++){
-    const j=await gem('tts',mdl=>({contents:[{parts:[{text:STYLE+': '+joined}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}));
+    const j=await gem('tts',mdl=>({contents:[{parts:[{text:STYLE+': '+joined.replace(/\bAI\b/g,"A-I")}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}));
     const c=(j.candidates||[])[0], parts=(c&&c.content&&c.content.parts)||[];
     p=parts.find(x=>x.inlineData);
     if(!p){

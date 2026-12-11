@@ -118,7 +118,7 @@ async function post(url, body) {
 async function tts(text, job) {
   const voice = job.voice || $('voice').value, style = job.style || $('style').value.trim();
   const first = job.model || $('model').value;
-  const body = { contents: [{ parts: [{ text: (style ? style + ': ' : '') + text }] }],
+  const body = { contents: [{ parts: [{ text: (style ? style + ': ' : '') + text.replace(/\bAI\b/g,"A-I") }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
   return withModels([first, ...MODELS.filter(m => m !== first)], async model => {
     const { r, j, msg } = await post(API + model + ':generateContent?key=', body);
