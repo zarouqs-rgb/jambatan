@@ -438,8 +438,8 @@ def u18(ctx):
     pn.click('#like'); pg.wait_for_timeout(150)
     assert pg.evaluate('__G.panas') > .2
     langkah(pg, 2)
-    pn.fill('#nama', ''); pn.click('[data-k="kicap"]'); pg.wait_for_timeout(150)
-    assert pg.evaluate('__G.kuali.some(s=>(s.top||[]).includes("kicap"))')
+    pn.fill('#nama', ''); pn.click('[data-k="kicap"]')
+    pg.wait_for_function('__G.kuali.some(s=>(s.top||[]).includes("kicap"))', timeout=3000)
     langkah(pg, .6); skrin(pg, '18_simulasi')
     pn.click('#angkat'); pg.wait_for_timeout(150); langkah(pg, 1)
     pg.evaluate('__S.auto=true'); langkah(pg, 40)
@@ -496,7 +496,25 @@ def u20(ctx):
     tiada_ralat(pg); pg.close()
     return 'Tetap 100, VIP 500, Sultan 2000; uji tak kekal'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20]
+@ujian('21 Like jadi cucur (100 like seorang) & meter API besar')
+def u21(ctx):
+    pg = buka(ctx)
+    like = lambda nama, n: pg.evaluate('([a,b])=>terima("like",{nickname:a,likeCount:b})', [nama, n])
+    like('Ali', 60); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 0
+    like('Ali', 50); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 1
+    like('Siti', 99); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 1, 'like orang lain tak bercampur'
+    like('Abu', 1000)
+    assert pg.evaluate('__G.queue.concat(__G.kuali).filter(q=>q.like).length') == 3, 'had 3 serentak'
+    assert pg.evaluate('__G.likeJumlah') == 1209 and pg.evaluate('__G.hati.length') > 0
+    pg.evaluate('__S.auto=true'); langkah(pg, 1.5); skrin(pg, '21_like_cucur'); langkah(pg, 25)
+    assert pg.evaluate('__S.jumlah') == 0 and pg.evaluate('Object.keys(__S.pelanggan).length') == 0, 'cucur like tak dikira'
+    assert pg.evaluate('__G.dulang.some(o=>o.like)')
+    pg.evaluate('__C.likeGoreng=false'); like('Zul', 500)
+    assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 0
+    tiada_ralat(pg); pg.close()
+    return '100 like = 1 cucur, had 3, tak dikira, togol OK'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21]
 
 if __name__ == '__main__':
     with sync_playwright() as p:

@@ -59,6 +59,11 @@
 </div>
 
 <div class="kad">
+  <h2>Like jadi cucur</h2>
+  <div class="baris"><span>Setiap</span><span><input type="number" id="likeSetiap" min="10" max="5000"> like seorang = 1 cucur</span></div>
+</div>
+
+<div class="kad">
   <h2>Pemasa</h2>
   <div class="baris"><span>Tempoh</span><span><input type="number" id="minit" min="1" max="600"> minit</span></div>
   <div class="baris"><span class="besar" id="pBaki">15:00</span>
@@ -107,6 +112,7 @@ var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_s
 var TOGOL=[
   ['alert','Notis hadiah','gambar + nama + "Terima kasih!" di atas (kekunci N)'],
   ['goal','Bar sasaran goreng','kekunci G'],
+  ['likeGoreng','Like jadi cucur ❤','setiap 100 like seorang = 1 cucur (maks 3 serentak, tak dikira)'],
   ['tahap','Tahap pelanggan ikut syiling','🥉 Tetap 100+ · 🥈 VIP 500+ · 💎 Sultan 2000+ (pinggan & notis)'],
   ['sosial','Follow & share dalam suapan','"Ali singgah di gerai", "Siti kongsi gerai ni" (share = api marak)'],
   ['ahli','Ahli langganan: pinggan ungu ⭐','subscriber dapat pinggan khas'],
@@ -121,7 +127,8 @@ var TOGOL=[
 function baca(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
 function C(){return baca(CIRI_KEY,{})}
 function tulis(ubah){var c=C();ubah(c);localStorage.setItem(CIRI_KEY,JSON.stringify(c));lukis()}
-function cmd(c,data){localStorage.setItem(CMD_KEY,JSON.stringify({id:Date.now()+'-'+Math.random(),cmd:c,data:data||{}}))}
+var BC=null;try{BC=new BroadcastChannel('gorengLive')}catch(e){}
+function cmd(c,data){var m={id:Date.now()+'-'+Math.random(),cmd:c,data:data||{}};if(BC)try{BC.postMessage(m)}catch(e){}localStorage.setItem(CMD_KEY,JSON.stringify(m))}
 function bakiDari(c){return c.timerMula?Math.max(0,(c.timerBaki||0)-(Date.now()-c.timerMula)):(c.timerBaki||0)}
 function mmss(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 
@@ -133,6 +140,7 @@ box.addEventListener('click',function(e){var k=e.target.getAttribute('data-c');i
 function lukis(){var c=C();
   document.querySelectorAll('.tog').forEach(function(b){var on=!!c[b.getAttribute('data-c')];b.classList.toggle('on',on);b.textContent=on?'ON':'OFF'});
   var s=document.getElementById('sasaran');if(document.activeElement!==s)s.value=c.sasaran||50;
+  var ls=document.getElementById('likeSetiap');if(document.activeElement!==ls)ls.value=c.likeSetiap||100;
   var m=document.getElementById('minit');if(document.activeElement!==m)m.value=c.minit||15;
   document.getElementById('pBaki').textContent=bakiDari(c)<=0?'TAMAT':mmss(bakiDari(c));
   document.getElementById('pMula').textContent=c.timerMula?'⏸ Jeda':'▶ Mula';
@@ -146,6 +154,7 @@ function lukis(){var c=C();
 }
 document.getElementById('sasaran').addEventListener('change',function(){var v=Math.max(1,Math.min(9999,+this.value||50));tulis(function(c){c.sasaran=v;c.goal=true})});
 document.getElementById('goalSemula').onclick=function(){var st=baca(STATUS_KEY,{});tulis(function(c){c.goalMula=(st.jumlah||0);c.goal=true})};
+document.getElementById('likeSetiap').addEventListener('change',function(){var v=Math.max(10,Math.min(5000,+this.value||100));tulis(function(c){c.likeSetiap=v;c.likeGoreng=true})});
 document.getElementById('minit').addEventListener('change',function(){var v=Math.max(1,Math.min(600,+this.value||15));tulis(function(c){c.minit=v;if(!c.timerMula)c.timerBaki=v*60000})});
 document.getElementById('pMula').onclick=function(){tulis(function(c){if(c.timerMula){c.timerBaki=bakiDari(c);c.timerMula=0}else{if(!(c.timerBaki>0))c.timerBaki=(c.minit||15)*60000;c.timerMula=Date.now();c.timer=true}})};
 document.getElementById('pSemula').onclick=function(){tulis(function(c){c.timerMula=0;c.timerBaki=(c.minit||15)*60000})};
