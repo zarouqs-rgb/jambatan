@@ -99,6 +99,12 @@
   <p class="amaran" style="margin-top:8px">Simulasi Langganan hanya sementara (hilang bila game ditutup). Ahli sebenar dari TikFinity disimpan.</p>
 </div>
 
+<div class="kad" style="border-color:#2e7d32;background:#16261a">
+  <h2 style="color:#a5d6a7">Kemas kini</h2>
+  <p class="amaran" style="color:#c8e6c9">Lepas Claude kemas kini game, tekan butang ni. Game dimuat semula dalam tetingkap yang SAMA, jadi LIVE Studio tak bertukar tetingkap. Goreng dalam kuali dikekalkan.</p>
+  <button class="b" id="muatSemula" style="width:100%;background:#2e7d32;font-size:16px;padding:12px">🔄 Muat semula game (versi baru)</button>
+</div>
+
 <div class="kad">
   <h2>Lain-lain</h2>
   <div class="grid">
@@ -169,6 +175,7 @@ document.getElementById('likeBanyak').onclick=function(){cmd('like',{nickname:na
 document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var v=document.getElementById('nama').value.trim();cmd('komen',{nickname:v||'',comment:b.getAttribute('data-k')})}});
 document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){cmd(b.getAttribute('data-s'),{nickname:nama()})}});
 document.getElementById('angkat').onclick=function(){cmd('angkat')};
+document.getElementById('muatSemula').onclick=function(){cmd('muatsemula');var b=this;b.textContent='⏳ Memuat semula...';setTimeout(function(){location.reload()},1500)};
 document.getElementById('kosong').onclick=function(){if(confirm('Kosongkan senarai Pelanggan Setia, ahli dan kiraan Dah Digoreng?'))cmd('kosong')};
 
 addEventListener('storage',function(e){if(e.key===CIRI_KEY)lukis()});

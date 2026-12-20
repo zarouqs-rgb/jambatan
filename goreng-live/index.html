@@ -137,6 +137,16 @@ function sambungTF(){try{var ws=new WebSocket('ws://localhost:21213/');
   ws.onopen=function(){G.connected=true};ws.onclose=function(){G.connected=false;setTimeout(sambungTF,3000)};ws.onerror=function(){};
   ws.onmessage=function(m){try{var r=JSON.parse(m.data);terima(r.event,r.data)}catch(e){}}}catch(e){setTimeout(sambungTF,3000)}}
 if(!/[?&]tf=0/.test(QS))sambungTF();
+/* muat semula versi baru dalam TETINGKAP YANG SAMA (LIVE Studio terus tangkap tetingkap ini).
+   Goreng dalam kuali & barisan disimpan sementara (sessionStorage) dan dimasukkan semula. */
+var SIMPAN_Q='gorengLive_barisan';
+function muatSemula(){try{var L=G.kuali.filter(function(s){return s.st!=='angkat'}).concat(G.queue).map(function(q){
+    return {k:q.j.kind,who:q.who,img:q.img&&q.img.src||'',uji:!!q.uji,like:!!q.like}});
+  sessionStorage.setItem(SIMPAN_Q,JSON.stringify(L.slice(0,120)))}catch(e){}location.reload()}
+(function(){try{var L=JSON.parse(sessionStorage.getItem(SIMPAN_Q)||'[]');sessionStorage.removeItem(SIMPAN_Q);
+  L.forEach(function(q){var j=q.k==='hati'?HATI:JENIS.filter(function(x){return x.kind===q.k})[0];if(j)G.queue.push({j:j,who:q.who,img:gambar(q.img),uji:q.uji,like:q.like})});
+  if(L.length)feed('Versi baru dimuatkan','#b3e5fc')}catch(e){}})();
+window.__muatSemula=muatSemula;
 window.ujian=function(dm,n,nama){terima('gift',{userId:'u'+Math.random(),nickname:nama||'Ujian',giftName:'Ujian',diamondCount:dm||1,repeatCount:n||1,giftType:0})};
 
 /* ---------- bunyi (WebAudio, tanpa fail) ---------- */
@@ -464,6 +474,7 @@ function terimaCmd(c){if(!c||!c.id||cmdDah[c.id])return;cmdDah[c.id]=1;cmdUrut.p
   else if(c.cmd==='follow'||c.cmd==='share')terima(c.cmd,d);
   else if(c.cmd==='subscribe'){d.uji=true;terima('subscribe',d)}
   else if(c.cmd==='angkat')angkatPilihan();
+  else if(c.cmd==='muatsemula')muatSemula();
   else if(c.cmd==='kosong'){S.pelanggan={};S.ahli={};S.jumlah=0;C.goalMula=0;save();simpanCiri();feed('Senarai pelanggan dikosongkan','#b3e5fc')}}
 addEventListener('storage',function(e){
   if(e.key===CIRI_KEY&&e.newValue){try{var v=JSON.parse(e.newValue);for(var k in v)C[k]=v[k];if(!C.alert)G.notis=[];gunaCiri()}catch(x){}}

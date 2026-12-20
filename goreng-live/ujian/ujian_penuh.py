@@ -515,7 +515,21 @@ def u21(ctx):
     tiada_ralat(pg); pg.close()
     return '100 like = 1 cucur, had 3, tak dikira, togol OK'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21]
+@ujian('22 Butang muat semula (tetingkap sama, goreng kekal)')
+def u22(ctx):
+    pg = buka(ctx)
+    hadiah(pg, 'Ali', 30); hadiah(pg, 'Siti', 5, 2); langkah(pg, 1)
+    n = pg.evaluate('__G.kuali.length+__G.queue.length'); assert n == 3, n
+    pn = ctx.new_page(); pn.goto(PANEL); pn.wait_for_timeout(300)
+    with pg.expect_navigation():
+        pn.click('#muatSemula')
+    pg.wait_for_function('window.__G && __G.queue.length===3', timeout=5000)
+    assert pg.evaluate('__G.feed.some(f=>f.text.includes("Versi baru"))')
+    assert pg.evaluate('JSON.stringify(__G.queue.map(q=>q.who).sort())') == '["Ali","Siti","Siti"]'
+    pn.close(); pg.close()
+    return 'dimuat semula, 3 goreng dikekalkan'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22]
 
 if __name__ == '__main__':
     with sync_playwright() as p:
