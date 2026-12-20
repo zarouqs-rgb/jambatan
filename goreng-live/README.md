@@ -12,7 +12,7 @@ dengan SPACE. Data acara dibaca daripada TikFinity (`ws://localhost:21213`) saha
 | 100+ | Ayam Goreng |
 | 500+ | Ayam Goreng Raja |
 
-- Like = api dapur makin marak (masak lebih laju); setiap 100 like seorang = 1 cucur ❤ (boleh tukar/OFF dalam panel).
+- Like = api dapur makin marak (masak lebih laju); setiap 100 like seorang = 1 Cucur Hati ❤ (boleh tukar/OFF dalam panel).
 - Komen `sos` / `cili` / `sambal`, `kicap`, `mayo` = sos atas goreng penonton itu sendiri.
 - Pelanggan Setia no.1 dapat pinggan emas; ahli langganan dapat pinggan ungu ⭐.
 - Tahap pelanggan ikut jumlah syiling: 🥉 Tetap 100+, 🥈 VIP 500+, 💎 Sultan Gerai 2000+ (warna pinggan berubah).

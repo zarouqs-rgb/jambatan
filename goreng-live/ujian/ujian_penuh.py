@@ -502,6 +502,7 @@ def u21(ctx):
     like = lambda nama, n: pg.evaluate('([a,b])=>terima("like",{nickname:a,likeCount:b})', [nama, n])
     like('Ali', 60); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 0
     like('Ali', 50); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 1
+    assert pg.evaluate('__G.queue.find(q=>q.like).j.kind') == 'hati'
     like('Siti', 99); assert pg.evaluate('__G.queue.filter(q=>q.like).length') == 1, 'like orang lain tak bercampur'
     like('Abu', 1000)
     assert pg.evaluate('__G.queue.concat(__G.kuali).filter(q=>q.like).length') == 3, 'had 3 serentak'

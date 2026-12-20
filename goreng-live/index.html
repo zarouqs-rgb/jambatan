@@ -52,6 +52,7 @@ var JENIS=[
   {min:5,  kind:'pisang',label:'Pisang Goreng',   size:92, masa:9},
   {min:1,  kind:'cucur', label:'Cucur',           size:78, masa:7}
 ];
+var HATI={min:0,kind:'hati',label:'Cucur Hati',size:104,masa:7};
 function jenisOf(dm){for(var i=0;i<JENIS.length;i++)if(dm>=JENIS[i].min)return JENIS[i];return JENIS[JENIS.length-1]}
 
 /* ---------- gambar profil ---------- */
@@ -96,7 +97,7 @@ function terimaLike(d){var n=Math.max(1,+d.likeCount||1);G.panas=Math.min(1,G.pa
   if(!C.likeGoreng)return;var who=nm(d.nickname||d.uniqueId),per=Math.max(10,+C.likeSetiap||100);likeKira[who]=(likeKira[who]||0)+n;
   var ada=G.queue.concat(G.kuali).filter(function(q){return q.like&&q.st!=='angkat'}).length;
   while(likeKira[who]>=per){likeKira[who]-=per;if(ada>=3)continue;ada++;
-    G.queue.push({j:JENIS[JENIS.length-1],who:who,img:gambarDari(d),like:true});feed(who+' ❤ '+per+' like → Cucur','#f48fb1',gambarDari(d))}}
+    G.queue.push({j:HATI,who:who,img:gambarDari(d),like:true});feed(who+' ❤ '+per+' like → Cucur Hati','#f48fb1',gambarDari(d))}}
 /* komen 'sos/cili', 'kicap', 'mayo' = tambah sos pada goreng-goreng penonton itu sendiri */
 var TOP={cili:{col:'#e53935',dark:'#8e0000',label:'sos cili'},kicap:{col:'#4a2508',dark:'#1e0e02',label:'kicap'},mayo:{col:'#fff6d8',dark:'#d9c48a',label:'mayo'}};
 function jenisSos(t){t=String(t||'').toLowerCase();if(/kicap|soy/.test(t))return 'kicap';if(/mayo/.test(t))return 'mayo';if(/sos|cili|chili|chilli|sambal/.test(t))return 'cili';return null}
@@ -168,7 +169,7 @@ function letakKuali(){
   var q=G.queue.shift(),j=q.j,tx,ty,tries=0;
   do{var a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.72;tx=OIL.x+Math.cos(a)*OIL.rx*r;ty=OIL.y+Math.sin(a)*OIL.ry*r;tries++}
   while(tries<20&&G.kuali.some(function(s){return Math.hypot(s.x-tx,(s.y-ty)*1.6)<(s.j.size+j.size)*.5}));
-  G.kuali.push({j:j,who:q.who,img:q.img,uji:q.uji,like:q.like,x:tx,y:-120,ty:ty,vy:0,vx:0,c:0,rot:j.kind==='cucur'?rnd(-.3,.3):rnd(-.6,.6),
+  G.kuali.push({j:j,who:q.who,img:q.img,uji:q.uji,like:q.like,x:tx,y:-120,ty:ty,vy:0,vx:0,c:0,rot:j.kind==='hati'?rnd(-.12,.12):j.kind==='cucur'?rnd(-.3,.3):rnd(-.6,.6),
     st:'jatuh',t:0,seed:Math.random()*100,bob:Math.random()*6});
 }
 function percik(x,y,n,col){for(var i=0;i<n;i++)G.zarah.push({x:x,y:y,vx:rnd(-160,160),vy:rnd(-320,-120),t:0,life:rnd(.4,.8),r:rnd(2,5),col:col||'#ffd54f'})}
@@ -229,6 +230,7 @@ function update(dt){
 /* ---------- lukis goreng-goreng ---------- */
 function bentuk(kind,s,seed){ctx.beginPath();var i,a,r,n=28;
   if(kind==='cucur'){for(i=0;i<=n;i++){a=i/n*Math.PI*2;r=s*.5*(1+.09*Math.sin(a*5+seed)+.06*Math.sin(a*9+seed*2));var x=Math.cos(a)*r,y=Math.sin(a)*r*.86;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}}
+  else if(kind==='hati'){var k=s*.5/15.5;for(i=0;i<=40;i++){a=i/40*Math.PI*2;var hx=16*Math.pow(Math.sin(a),3)*k,hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*k-s*.06;i?ctx.lineTo(hx,hy):ctx.moveTo(hx,hy)}}
   else if(kind==='pisang'){for(i=0;i<=n;i++){a=i/n*Math.PI*2;r=1+.07*Math.sin(a*6+seed);var x2=Math.cos(a)*s*.62*r,y2=Math.sin(a)*s*.4*r+Math.cos(a)*Math.cos(a)*-s*.08;i?ctx.lineTo(x2,y2):ctx.moveTo(x2,y2)}}
   else if(kind==='lekor'){var L=s*.68,R=s*.3;ctx.moveTo(-L,-R);for(i=0;i<=10;i++)ctx.lineTo(-L+i*L*.2,-R-Math.sin(i*1.7+seed)*2.5);ctx.arc(L,0,R,-Math.PI/2,Math.PI/2);
     for(i=10;i>=0;i--)ctx.lineTo(-L+i*L*.2,R+Math.sin(i*1.3+seed)*2.5);ctx.arc(-L,0,R,Math.PI/2,Math.PI*1.5)}
@@ -251,6 +253,7 @@ function lukisGoreng(o,x,y,sc,c){
   ctx.save();bentuk(j.kind,s,o.seed);ctx.clip();
   for(var i=0;i<14;i++){var a=(o.seed*7+i*2.4),rr=(i%5+1)/6*s*.45;ctx.fillStyle=i%2?rgb(col,.8):rgb(col,1.25);
     ctx.beginPath();ctx.arc(Math.cos(a)*rr*1.2,Math.sin(a)*rr*.8,s*.035+(i%3)*1.5,0,Math.PI*2);ctx.fill()}
+  if(j.kind==='hati'){ctx.fillStyle='rgba(255,64,129,.22)';ctx.fill();ctx.strokeStyle='rgba(255,105,150,.9)';ctx.lineWidth=s*.07;ctx.stroke()}
   if(o.top)for(var q=0;q<o.top.length;q++){var tp=TOP[o.top[q]],off=(q-1)*s*.16,tumpah=Math.min(1,(o.sosT===undefined?9:o.sosT)/.5);
     ctx.lineCap='round';ctx.lineJoin='round';
     for(var lap=0;lap<2;lap++){ctx.strokeStyle=lap?tp.col:tp.dark;ctx.lineWidth=lap?s*.06:s*.085;ctx.beginPath();
@@ -258,7 +261,7 @@ function lukisGoreng(o,x,y,sc,c){
   ctx.restore();
   ctx.rotate(-o.rot);
   // gambar profil di tengah
-  var pr=s*(j.kind==='lekor'?.26:.3);
+  var pr=s*(j.kind==='lekor'?.26:j.kind==='hati'?.22:.3);
   ctx.beginPath();ctx.arc(0,0,pr+s*.04,0,Math.PI*2);ctx.fillStyle=rgb(col,.7);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(0,0,pr,0,Math.PI*2);ctx.clip();
   if(ok(o.img))ctx.drawImage(o.img,-pr,-pr,pr*2,pr*2);
