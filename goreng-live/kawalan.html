@@ -64,6 +64,12 @@
 </div>
 
 <div class="kad">
+  <h2>Kelantangan bunyi</h2>
+  <div class="baris"><span>🔈</span><span style="flex:1;margin:0 10px"><input type="range" id="vol" min="0" max="100" step="5" style="width:100%"></span><span id="volN">50%</span></div>
+  <p class="amaran">Bunyi efek mesti ON dalam senarai di atas.</p>
+</div>
+
+<div class="kad">
   <h2>Pemasa</h2>
   <div class="baris"><span>Tempoh</span><span><input type="number" id="minit" min="1" max="600"> minit</span></div>
   <div class="baris"><span class="besar" id="pBaki">15:00</span>
@@ -147,6 +153,7 @@ box.addEventListener('click',function(e){var k=e.target.getAttribute('data-c');i
 function lukis(){var c=C();
   document.querySelectorAll('.tog').forEach(function(b){var on=!!c[b.getAttribute('data-c')];b.classList.toggle('on',on);b.textContent=on?'ON':'OFF'});
   var s=document.getElementById('sasaran');if(document.activeElement!==s)s.value=c.sasaran||50;
+  var vo=document.getElementById('vol');if(document.activeElement!==vo){vo.value=c.vol!=null?c.vol:50;document.getElementById('volN').textContent=vo.value+'%'}
   var ls=document.getElementById('likeSetiap');if(document.activeElement!==ls)ls.value=c.likeSetiap||100;
   var m=document.getElementById('minit');if(document.activeElement!==m)m.value=c.minit||15;
   document.getElementById('pBaki').textContent=bakiDari(c)<=0?'TAMAT':mmss(bakiDari(c));
@@ -161,6 +168,7 @@ function lukis(){var c=C();
 }
 document.getElementById('sasaran').addEventListener('change',function(){var v=Math.max(1,Math.min(9999,+this.value||50));tulis(function(c){c.sasaran=v;c.goal=true})});
 document.getElementById('goalSemula').onclick=function(){var st=baca(STATUS_KEY,{});tulis(function(c){c.goalMula=(st.jumlah||0);c.goal=true})};
+document.getElementById('vol').addEventListener('input',function(){var v=+this.value;document.getElementById('volN').textContent=v+'%';tulis(function(c){c.vol=v})});
 document.getElementById('likeSetiap').addEventListener('change',function(){var v=Math.max(10,Math.min(5000,+this.value||100));tulis(function(c){c.likeSetiap=v;c.likeGoreng=true})});
 document.getElementById('minit').addEventListener('change',function(){var v=Math.max(1,Math.min(600,+this.value||15));tulis(function(c){c.minit=v;if(!c.timerMula)c.timerBaki=v*60000})});
 document.getElementById('pMula').onclick=function(){tulis(function(c){if(c.timerMula){c.timerBaki=bakiDari(c);c.timerMula=0}else{if(!(c.timerBaki>0))c.timerBaki=(c.minit||15)*60000;c.timerMula=Date.now();c.timer=true}})};

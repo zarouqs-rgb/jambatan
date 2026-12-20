@@ -33,7 +33,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({pelanggan:S.pelangg
    Ciri tambahan dibina dalam game (bukan widget TikFinity): notis hadiah, sasaran, pemasa.
    TIADA suara AI/TTS, chatbot, lagu atau penukar suara (peraturan akaun Putra). */
 var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_status';
-var C={bentukHadiah:true,likeGoreng:true,likeSetiap:100,tahap:true,sosial:true,ahli:true,alert:true,goal:true,sasaran:50,goalMula:0,timer:false,minit:15,timerMula:0,timerBaki:15*60000,pelanggan:true,kiraan:true,feed:true,info:S.info,sound:S.sound,auto:false};
+var C={vol:50,bentukHadiah:true,likeGoreng:true,likeSetiap:100,tahap:true,sosial:true,ahli:true,alert:true,goal:true,sasaran:50,goalMula:0,timer:false,minit:15,timerMula:0,timerBaki:15*60000,pelanggan:true,kiraan:true,feed:true,info:S.info,sound:S.sound,auto:false};
 try{var sc=JSON.parse(localStorage.getItem(CIRI_KEY)||'null');if(sc)for(var kk in sc)if(kk!=='sound'&&kk!=='auto')C[kk]=sc[kk]}catch(e){}
 C.sound=S.sound;C.auto=false;   // bunyi & auto sentiasa MATI bila game dibuka
 function gunaCiri(){S.sound=!!C.sound;if(S.sound&&typeof AU!=='undefined')AU.hidup();S.auto=!!C.auto;S.info=C.info!==false}
@@ -151,20 +151,43 @@ window.__muatSemula=muatSemula;
 window.ujian=function(dm,n,nama){terima('gift',{userId:'u'+Math.random(),nickname:nama||'Ujian',giftName:'Ujian',diamondCount:dm||1,repeatCount:n||1,giftType:0})};
 
 /* ---------- bunyi (WebAudio, tanpa fail) ---------- */
-var AU={ctx:null,desis:null,dg:null,
-  init:function(){if(this.ctx)return;try{var A=window.AudioContext||window.webkitAudioContext;this.ctx=new A();
-    var c=this.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.35);
-    var s=c.createBufferSource();s.buffer=b;s.loop=true;var f=c.createBiquadFilter();f.type='highpass';f.frequency.value=2500;
-    this.dg=c.createGain();this.dg.gain.value=0;s.connect(f);f.connect(this.dg);this.dg.connect(c.destination);s.start();this.desis=s}catch(e){}},
+var AU={ctx:null,dg:null,master:null,pecikT:0,
+  init:function(){if(this.ctx)return;try{var A=window.AudioContext||window.webkitAudioContext;this.ctx=new A();var c=this.ctx;
+    // rantai utama: kelantangan -> pemampat (elak bunyi tiba-tiba kuat) -> speaker
+    var cp=c.createDynamicsCompressor();cp.threshold.value=-24;cp.ratio.value=6;cp.attack.value=.01;cp.release.value=.25;
+    this.master=c.createGain();this.master.gain.value=this.vol();this.master.connect(cp);cp.connect(c.destination);
+    // desis minyak lembut: hingar "pink" (lebih rendah & bulat), tapis jalur 1.8-5 kHz, tiada letupan tajam
+    var len=c.sampleRate*3,bf=c.createBuffer(1,len,c.sampleRate),d=bf.getChannelData(0),b0=0,b1=0,b2=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}
+    var src=c.createBufferSource();src.buffer=bf;src.loop=true;
+    var hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;
+    var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;
+    // "gelembung": kelantangan desis beralun perlahan
+    var lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=3.2;lg.gain.value=.25;
+    var mod=c.createGain();mod.gain.value=1;lfo.connect(lg);lg.connect(mod.gain);lfo.start();
+    this.dg=c.createGain();this.dg.gain.value=0;
+    src.connect(hp);hp.connect(lp);lp.connect(mod);mod.connect(this.dg);this.dg.connect(this.master);src.start()}catch(e){}},
+  vol:function(){var v=(typeof C!=='undefined'&&C.vol!=null)?+C.vol:50;return Math.max(0,Math.min(100,v))/100*.9},
   hidup:function(){this.init();try{if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
-  nada:function(fr,dur,type,vol,slide){if(!S.sound)return;if(!this.ctx||this.ctx.state!=='running')this.hidup();if(!this.ctx)return;var c=this.ctx,o=c.createOscillator(),g=c.createGain();
-    o.type=type||'sine';o.frequency.setValueAtTime(fr,c.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+dur);
-    g.gain.setValueAtTime(vol||.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)},
-  play:function(n){if(n==='plop'){this.nada(320,.18,'sine',.2,120)}else if(n==='ding'){this.nada(880,.35,'triangle',.18);var s=this;setTimeout(function(){s.nada(1320,.4,'triangle',.15)},90)}
-    else if(n==='angkat'){this.nada(500,.12,'square',.06,900)}else if(n==='hangus'){this.nada(200,.4,'sawtooth',.08,80)}
-    else if(n==='hadiah'){this.nada(660,.18,'triangle',.12);var t=this;setTimeout(function(){t.nada(990,.3,'triangle',.12)},110)}},
-  update:function(){if(this.dg)this.dg.gain.value=S.sound?Math.min(.12,.025*G.kuali.length):0}};
+  nada:function(fr,dur,type,vol,slide,delay){if(!S.sound)return;if(!this.ctx||this.ctx.state!=='running')this.hidup();if(!this.ctx||!this.master)return;
+    var c=this.ctx,t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05)},
+  // pecik minyak kecil & lembut (bukan letupan)
+  pecik:function(){if(!this.ctx||!this.master)return;var c=this.ctx,t=c.currentTime,n=c.sampleRate*.04|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2500+Math.random()*1500;f.Q.value=1.2;
+    g.gain.value=.05+Math.random()*.04;s.connect(f);f.connect(g);g.connect(this.master);s.start(t)},
+  play:function(n){
+    if(n==='plop')this.nada(420,.16,'sine',.12,200);
+    else if(n==='ding'){this.nada(784,.35,'sine',.1);this.nada(1175,.45,'sine',.08,null,.09)}      // G5 -> D6 lembut
+    else if(n==='angkat')this.nada(520,.12,'sine',.07,780);
+    else if(n==='hangus')this.nada(220,.3,'triangle',.06,140);
+    else if(n==='hadiah'){this.nada(659,.2,'sine',.09);this.nada(880,.22,'sine',.08,null,.1);this.nada(1319,.35,'sine',.06,null,.2)}},
+  update:function(dt){if(!this.dg)return;var c=this.ctx,on=S.sound&&G.kuali.length>0,sasar=on?Math.min(.5,.18+.06*G.kuali.length)*(1+.6*G.panas):0;
+    this.dg.gain.setTargetAtTime(sasar,c.currentTime,.3);if(this.master)this.master.gain.setTargetAtTime(this.vol(),c.currentTime,.1);
+    if(on){this.pecikT-=dt||.016;if(this.pecikT<=0){this.pecik();this.pecikT=.25+Math.random()*(1.2-.6*G.panas)}}}};
 addEventListener('pointerdown',function(){AU.hidup()});
 
 /* ---------- warna masak ---------- */
@@ -236,7 +259,7 @@ function update(dt){
   for(i=0;i<G.feed.length;i++)G.feed[i].t+=dt;
   for(i=0;i<G.dulang.length;i++){G.dulang[i].t+=dt;if(G.dulang[i].sosT!==undefined)G.dulang[i].sosT+=dt}
   for(i=0;i<G.kuali.length;i++)if(G.kuali[i].sosT!==undefined)G.kuali[i].sosT+=dt;
-  AU.update();
+  AU.update(dt);
 }
 
 /* ---------- lukis goreng-goreng ---------- */
