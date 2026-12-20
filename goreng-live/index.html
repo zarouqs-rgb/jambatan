@@ -36,7 +36,7 @@ var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_s
 var C={bentukHadiah:true,likeGoreng:true,likeSetiap:100,tahap:true,sosial:true,ahli:true,alert:true,goal:true,sasaran:50,goalMula:0,timer:false,minit:15,timerMula:0,timerBaki:15*60000,pelanggan:true,kiraan:true,feed:true,info:S.info,sound:S.sound,auto:false};
 try{var sc=JSON.parse(localStorage.getItem(CIRI_KEY)||'null');if(sc)for(var kk in sc)if(kk!=='sound'&&kk!=='auto')C[kk]=sc[kk]}catch(e){}
 C.sound=S.sound;C.auto=false;   // bunyi & auto sentiasa MATI bila game dibuka
-function gunaCiri(){S.sound=!!C.sound;S.auto=!!C.auto;S.info=C.info!==false}
+function gunaCiri(){S.sound=!!C.sound;if(S.sound&&typeof AU!=='undefined')AU.hidup();S.auto=!!C.auto;S.info=C.info!==false}
 function simpanCiri(){C.sound=S.sound;C.auto=S.auto;C.info=S.info;try{localStorage.setItem(CIRI_KEY,JSON.stringify(C))}catch(e){}}
 gunaCiri();simpanCiri();
 function bakiMasa(){return C.timerMula?Math.max(0,C.timerBaki-(Date.now()-C.timerMula)):C.timerBaki}
@@ -157,14 +157,15 @@ var AU={ctx:null,desis:null,dg:null,
     for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(Math.random()<.02?1:.35);
     var s=c.createBufferSource();s.buffer=b;s.loop=true;var f=c.createBiquadFilter();f.type='highpass';f.frequency.value=2500;
     this.dg=c.createGain();this.dg.gain.value=0;s.connect(f);f.connect(this.dg);this.dg.connect(c.destination);s.start();this.desis=s}catch(e){}},
-  nada:function(fr,dur,type,vol,slide){if(!S.sound||!this.ctx)return;var c=this.ctx,o=c.createOscillator(),g=c.createGain();
+  hidup:function(){this.init();try{if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
+  nada:function(fr,dur,type,vol,slide){if(!S.sound)return;if(!this.ctx||this.ctx.state!=='running')this.hidup();if(!this.ctx)return;var c=this.ctx,o=c.createOscillator(),g=c.createGain();
     o.type=type||'sine';o.frequency.setValueAtTime(fr,c.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+dur);
     g.gain.setValueAtTime(vol||.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)},
   play:function(n){if(n==='plop'){this.nada(320,.18,'sine',.2,120)}else if(n==='ding'){this.nada(880,.35,'triangle',.18);var s=this;setTimeout(function(){s.nada(1320,.4,'triangle',.15)},90)}
     else if(n==='angkat'){this.nada(500,.12,'square',.06,900)}else if(n==='hangus'){this.nada(200,.4,'sawtooth',.08,80)}
     else if(n==='hadiah'){this.nada(660,.18,'triangle',.12);var t=this;setTimeout(function(){t.nada(990,.3,'triangle',.12)},110)}},
   update:function(){if(this.dg)this.dg.gain.value=S.sound?Math.min(.12,.025*G.kuali.length):0}};
-addEventListener('pointerdown',function(){AU.init()});
+addEventListener('pointerdown',function(){AU.hidup()});
 
 /* ---------- warna masak ---------- */
 var STOP=[[0,[245,226,165]],[.6,[240,194,96]],[1,[218,142,42]],[1.3,[160,92,32]],[1.75,[58,34,20]]];
