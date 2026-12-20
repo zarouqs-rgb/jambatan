@@ -1,0 +1,32 @@
+# Goreng LIVE
+
+Game overlay TikTok LIVE (satu fail `index.html`, kanvas 9:16). Hadiah penonton masuk kuali sebagai
+cucur / pisang goreng / keropok lekor / ayam goreng dengan gambar profil penonton. Hos angkat sendiri
+dengan SPACE. Data acara dibaca daripada TikFinity (`ws://localhost:21213`) sahaja.
+
+| Syiling | Goreng |
+|---|---|
+| 1 | Cucur |
+| 5+ | Pisang Goreng |
+| 30+ | Keropok Lekor |
+| 100+ | Ayam Goreng |
+| 500+ | Ayam Goreng Raja |
+
+- Like = api dapur makin marak (masak lebih laju).
+- Komen `sos` / `cili` / `sambal`, `kicap`, `mayo` = sos atas goreng penonton itu sendiri.
+- Pelanggan Setia no.1 dapat pinggan emas.
+- Kekunci: SPACE/Enter/▲ angkat · ◀ ▶ pilih · A auto · M bunyi · L info · F skrin penuh · Ctrl+Shift+R kosongkan senarai.
+- Tiada suara/TTS, bunyi mati secara lalai, teks skrin tidak meminta gift/like/follow.
+
+## Ujian
+
+```
+pip install playwright
+python -m playwright install chromium
+python goreng-live/ujian/ujian_penuh.py
+```
+
+16 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
+sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian tekanan 3 minit, mod uji
+& nisbah 9:16). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
+di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).

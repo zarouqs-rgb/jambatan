@@ -1,0 +1,58 @@
+name: Ujian Goreng LIVE
+
+on:
+  push:
+    paths:
+      - 'goreng-live/**'
+      - '.github/workflows/ujian-goreng-live.yml'
+  pull_request:
+    paths:
+      - 'goreng-live/**'
+      - '.github/workflows/ujian-goreng-live.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ujian:
+    name: Ujian penuh (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Pasang Playwright + Chromium
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          if [ "$RUNNER_OS" = "Linux" ]; then python -m playwright install --with-deps chromium; else python -m playwright install chromium; fi
+
+      - name: Jalankan ujian penuh
+        shell: bash
+        run: python goreng-live/ujian/ujian_penuh.py
+
+      - name: Laporan ke ringkasan
+        if: always()
+        shell: bash
+        run: |
+          if [ -f goreng-live/ujian/hasil/laporan.md ]; then
+            echo "## ${{ matrix.os }}" >> "$GITHUB_STEP_SUMMARY"
+            cat goreng-live/ujian/hasil/laporan.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Simpan tangkapan skrin & laporan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-ujian-${{ matrix.os }}
+          path: goreng-live/ujian/hasil/
+          retention-days: 14
