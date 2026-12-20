@@ -229,6 +229,8 @@ var DULANG={x:40,y:985,w:640,h:190},SLOT=8;
 function slotPos(i){var col=i%4,row=Math.floor(i/4);return {x:DULANG.x+90+col*153,y:DULANG.y+58+row*84}}
 var manualPilih=0;
 /* ---------- MINYAK BERCAKAP (belon kata, TIADA suara — Putra boleh baca sendiri) ---------- */
+var BEG={};function ambilBeg(j,ks){var b=BEG[j];if(!b||!b.length){var akhir=BEG[j+'_akhir'];b=BEG[j]=ks.slice().sort(function(){return Math.random()-.5});
+  if(b.length>1&&b[0]===akhir)b.push(b.shift())}var k=b.shift();BEG[j+'_akhir']=k;return k}
 var MY={teks:'',penuh:'',t:0,diam:99,muka:'senyum',kel:2,senyap:0,giliran:[],akhirJenis:{}};
 function pendek(n){n=String(n||'');return n.length>12?n.slice(0,11)+'…':n}
 var AYAT={
@@ -251,7 +253,7 @@ function minyakCakap(jenis,n,x){if(!C.minyak)return;var L=AYAT[jenis];if(!L)retu
   // elak bebel: jenis sama tak diulang dalam 20 s, simpan maks 2 menunggu (yang penting dulu)
   if(jenis!=='besar'&&jenis!=='tahap'&&MY.akhirJenis[jenis]&&G.t-MY.akhirJenis[jenis]<20&&MY.teks)return;
   var klip=null;if(C.minyakSuara&&S.sound&&window.SUARA_MINYAK&&AU.suara){var ks=Object.keys(SUARA_MINYAK).filter(function(id){return SUARA_MINYAK[id].j===jenis&&AU.suara[id]});
-    if(ks.length){klip=pick(ks);a=SUARA_MINYAK[klip].t+(n&&jenis!=='panas'&&jenis!=='rehat'&&jenis!=='mentah'?' — '+pendek(n):'')}}
+    if(ks.length){klip=ambilBeg(jenis,ks);a=SUARA_MINYAK[klip].t+(n&&jenis!=='panas'&&jenis!=='rehat'&&jenis!=='mentah'?' — '+pendek(n):'')}}
   MY.giliran.push({a:a,j:jenis,k:KEUTAMAAN[jenis]||0,klip:klip});MY.giliran.sort(function(p,q){return q.k-p.k});if(MY.giliran.length>2)MY.giliran.length=2}
 function updMinyak(dt){MY.t+=dt;MY.kel-=dt;if(MY.kel<-.15)MY.kel=2+Math.random()*3;MY.senyap+=dt;
   var jarak=Math.max(2,+C.minyakJarak||7),lama=MY.dur?MY.dur+1.6:3.4+MY.penuh.length*.04;
@@ -261,8 +263,8 @@ function updMinyak(dt){MY.t+=dt;MY.kel-=dt;if(MY.kel<-.15)MY.kel=2+Math.random()
   if(MY.penuh){var nb=Math.floor(MY.t*(MY.laju||28)),baru=MY.penuh.slice(MY.teks.length,nb);MY.teks=MY.penuh.slice(0,nb);
     for(var bi=0;bi<baru.length;bi++){var ch=baru.charCodeAt(bi);if(!MY.dur&&/[a-zA-Z0-9]/.test(baru[bi])&&(MY.hk=(MY.hk||0)+1)%2===0){
       var asas=MY.muka==='terkejut'?520:MY.muka==='malu'?300:MY.muka==='panas'?440:380;AU.blub(asas+(ch%7)*28);break}}}
-  if(C.minyak&&G.panas>.85&&(!MY.akhirJenis.panas||G.t-MY.akhirJenis.panas>45))minyakCakap('panas');
-  if(C.minyak&&MY.senyap>jarak*6&&!MY.giliran.length&&!MY.penuh)minyakCakap('rehat')}
+  if(C.minyak&&G.panas>.85&&(!MY.akhirJenis.panas||G.t-MY.akhirJenis.panas>60))minyakCakap('panas');
+  if(C.minyak&&MY.senyap>jarak*10&&!MY.giliran.length&&!MY.penuh)minyakCakap('rehat')}
 function lukisMinyak(){if(!C.minyak)return;var x=OIL.x,y=OIL.y+OIL.ry*.62,bob=Math.sin(G.t*2.2)*3;
   var cakap=MY.penuh&&MY.teks.length<MY.penuh.length,m=MY.muka;ctx.save();ctx.translate(x,y+bob);ctx.scale(1.35,1.35);
   // pipi kemerahan
