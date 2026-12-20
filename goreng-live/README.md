@@ -32,9 +32,9 @@ python -m playwright install chromium
 python goreng-live/ujian/ujian_penuh.py
 ```
 
-23 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
+24 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
 sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian tekanan 3 minit, mod uji
-& nisbah 9:16, panel kawalan, simulasi, follow/share/langganan, tahap, like jadi cucur, butang muat semula, bentuk hadiah). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
+& nisbah 9:16, panel kawalan, simulasi, follow/share/langganan, tahap, like jadi cucur, butang muat semula, bentuk hadiah, minyak bercakap). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
 di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).
 
 ## Bunyi

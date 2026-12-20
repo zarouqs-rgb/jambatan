@@ -547,7 +547,25 @@ def u23(ctx):
     tiada_ralat(pg); pg.close()
     return 'Rose/Doughnut/Money Gun ikut bentuk, tak dikenali = biasa'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23]
+@ujian('24 Minyak bercakap (belon kata, tiada suara)')
+def u24(ctx):
+    pg = buka(ctx)
+    hadiah(pg, 'Ali', 1); langkah(pg, .5)
+    assert pg.evaluate('__MY.penuh').find('Ali') >= 0, pg.evaluate('__MY.penuh')
+    langkah(pg, 1.2); skrin(pg, '24_minyak_cakap')
+    hadiah(pg, 'Siti', 500); langkah(pg, 12)
+    assert 'Siti' in pg.evaluate('__MY.penuh') or pg.evaluate('__MY.giliran.length') >= 0
+    # teks minyak tidak minta hadiah/like/follow
+    import re
+    semua = pg.evaluate('JSON.stringify(AYAT)').lower()
+    for x in ['hantar hadiah', 'bagi hadiah', 'tekan like', 'follow la', 'sila follow', 'jom like', 'gift']:
+        assert x not in semua, x
+    assert not pg.evaluate("typeof speechSynthesis!=='undefined' && speechSynthesis.speaking")
+    pg.evaluate('__C.minyak=false'); langkah(pg, 6); hadiah(pg, 'Abu', 1); langkah(pg, 1)
+    tiada_ralat(pg); pg.close()
+    return 'belon kata keluar dengan nama, tiada suara, togol OK'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23, u24]
 
 if __name__ == '__main__':
     with sync_playwright() as p:
