@@ -34,7 +34,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({pelanggan:S.pelangg
    Ciri tambahan dibina dalam game (bukan widget TikFinity): notis hadiah, sasaran, pemasa.
    TIADA suara AI/TTS, chatbot, lagu atau penukar suara (peraturan akaun Putra). */
 var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_status';
-var C={minyak:true,minyakJarak:7,vol:50,bentukHadiah:true,likeGoreng:true,likeSetiap:100,tahap:true,sosial:true,ahli:true,alert:true,goal:true,sasaran:50,goalMula:0,timer:false,minit:15,timerMula:0,timerBaki:15*60000,pelanggan:true,kiraan:true,feed:true,info:S.info,sound:S.sound,auto:false};
+var C={minyakBunyi:true,minyak:true,minyakJarak:7,vol:50,bentukHadiah:true,likeGoreng:true,likeSetiap:100,tahap:true,sosial:true,ahli:true,alert:true,goal:true,sasaran:50,goalMula:0,timer:false,minit:15,timerMula:0,timerBaki:15*60000,pelanggan:true,kiraan:true,feed:true,info:S.info,sound:S.sound,auto:false};
 try{var sc=JSON.parse(localStorage.getItem(CIRI_KEY)||'null');if(sc)for(var kk in sc)if(kk!=='sound'&&kk!=='auto')C[kk]=sc[kk]}catch(e){}
 C.sound=S.sound;C.auto=false;   // bunyi & auto sentiasa MATI bila game dibuka
 function gunaCiri(){S.sound=!!C.sound;if(S.sound&&typeof AU!=='undefined')AU.hidup();S.auto=!!C.auto;S.info=C.info!==false}
@@ -170,6 +170,11 @@ var AU={ctx:null,dg:null,master:null,
     o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dur+.05)},
   rakam:function(k,vol){if(!S.sound||!this.buf||!this.buf[k])return;var c=this.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=this.buf[k];
     src.playbackRate.value=.92+Math.random()*.16;g.gain.value=vol||.6;src.connect(g);g.connect(this.bus);src.start()},
+  blub:function(nada){if(!S.sound||!C.minyakBunyi)return;if(!this.ctx||this.ctx.state!=='running')this.hidup();if(!this.ctx||!this.bus)return;
+    var c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter(),d=.07+Math.random()*.03,f0=nada*(.9+Math.random()*.2);
+    o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.9,t+d);
+    f.type='lowpass';f.frequency.value=2200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(f);f.connect(g);g.connect(this.bus);o.start(t);o.stop(t+d+.02)},
   play:function(n){
     if(n==='plop'){if(this.buf&&this.buf.jatuh)this.rakam('jatuh',.55);else this.nada(420,.16,'sine',.1,200)}
     else if(n==='ding'){this.nada(784,.3,'sine',.06);this.nada(1175,.4,'sine',.05,null,.09)}      // G5 -> D6 lembut
@@ -247,7 +252,9 @@ function updMinyak(dt){MY.t+=dt;MY.kel-=dt;if(MY.kel<-.15)MY.kel=2+Math.random()
   if(!MY.penuh)MY.diam+=dt;
   if(MY.penuh&&MY.t>lama){MY.penuh='';MY.teks='';MY.diam=0;MY.muka=G.panas>.75?'panas':'senyum'}
   if(!MY.penuh&&MY.giliran.length&&MY.diam>=jarak*.5){var g=MY.giliran.shift();MY.penuh=g.a;MY.teks='';MY.t=0;MY.muka=MUKA_JENIS[g.j]||'senyum';MY.akhirJenis[g.j]=G.t;MY.senyap=0}
-  if(MY.penuh)MY.teks=MY.penuh.slice(0,Math.floor(MY.t*28));
+  if(MY.penuh){var nb=Math.floor(MY.t*28),baru=MY.penuh.slice(MY.teks.length,nb);MY.teks=MY.penuh.slice(0,nb);
+    for(var bi=0;bi<baru.length;bi++){var ch=baru.charCodeAt(bi);if(/[a-zA-Z0-9]/.test(baru[bi])&&(MY.hk=(MY.hk||0)+1)%2===0){
+      var asas=MY.muka==='terkejut'?520:MY.muka==='malu'?300:MY.muka==='panas'?440:380;AU.blub(asas+(ch%7)*28);break}}}
   if(C.minyak&&G.panas>.85&&(!MY.akhirJenis.panas||G.t-MY.akhirJenis.panas>45))minyakCakap('panas');
   if(C.minyak&&MY.senyap>jarak*6&&!MY.giliran.length&&!MY.penuh)minyakCakap('rehat')}
 function lukisMinyak(){if(!C.minyak)return;var x=OIL.x,y=OIL.y+OIL.ry*.62,bob=Math.sin(G.t*2.2)*3;
