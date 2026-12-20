@@ -36,3 +36,6 @@ python goreng-live/ujian/ujian_penuh.py
 sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian tekanan 3 minit, mod uji
 & nisbah 9:16, panel kawalan, simulasi, follow/share/langganan, tahap, like jadi cucur, butang muat semula, bentuk hadiah). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
 di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).
+
+## Bunyi
+Rakaman domain awam dari Wikimedia Commons: "Frying fries going in and out of oil.ogg" (ezwa) dan "Zzrrrp sizzle.ogg" (stephan), dipotong dan dijadikan gelung.
