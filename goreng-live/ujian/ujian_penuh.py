@@ -379,7 +379,77 @@ def u16(ctx):
     tiada_ralat(pg); pg.close()
     return 'kekunci uji OK, nisbah 9:16 kekal'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16]
+PANEL = (ROOT / 'kawalan.html').as_uri()
+
+@ujian('17 Panel kawalan: ON/OFF, sasaran, pemasa')
+def u17(ctx):
+    pg = buka(ctx)
+    pn = ctx.new_page(); pn._ralat = []
+    pn.on('pageerror', lambda e: pn._ralat.append(str(e)))
+    pn.goto(PANEL); pn.wait_for_timeout(300)
+    langkah(pg, 1.2)
+    pn.wait_for_function('document.getElementById("sGame").classList.contains("on")', timeout=4000)
+    # togol notis, pelanggan, sasaran, pemasa dari panel
+    for k in ['alert', 'pelanggan', 'goal']:
+        before = pg.evaluate(f'__C.{k}')
+        pn.click(f'.tog[data-c="{k}"]'); pg.wait_for_timeout(150)
+        assert pg.evaluate(f'__C.{k}') == (not before), k
+        pn.click(f'.tog[data-c="{k}"]'); pg.wait_for_timeout(150)
+    pn.click('.tog[data-c="sound"]'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__S.sound') is True
+    pn.click('.tog[data-c="sound"]'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__S.sound') is False
+    pn.fill('#sasaran', '10'); pn.press('#sasaran', 'Tab'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__C.sasaran') == 10
+    pn.fill('#minit', '2'); pn.press('#minit', 'Tab'); pn.click('#pMula'); pg.wait_for_timeout(200)
+    assert pg.evaluate('__C.timer') is True and pg.evaluate('__C.timerMula') > 0
+    baki = pg.evaluate('bakiMasa()'); assert 110000 < baki <= 120000, baki
+    pn.click('#pMula'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__C.timerMula') == 0
+    # kekunci game dikemas kini dalam panel
+    pg.keyboard.press('g'); pn.wait_for_timeout(700)
+    assert 'OFF' in pn.inner_text('.tog[data-c="goal"]')
+    pg.keyboard.press('g'); pg.keyboard.press('t'); pn.wait_for_timeout(700)
+    assert 'Jeda' in pn.inner_text('#pMula')
+    # sasaran bertambah ikut goreng sebenar
+    pg.evaluate('__S.auto=true'); hadiah(pg, 'Ali', 1, 3); langkah(pg, 12)
+    assert pg.evaluate('kemajuanGoal()') == 3
+    pn.click('#goalSemula'); pg.wait_for_timeout(1300); langkah(pg, 1.1)
+    pn.wait_for_timeout(300)
+    assert pg.evaluate('kemajuanGoal()') == 0, pg.evaluate('[__S.jumlah,__C.goalMula]')
+    hadiah(pg, 'Raju', 500); langkah(pg, 1)
+    skrin(pg, '17_ciri_penuh')
+    assert not pn._ralat, pn._ralat
+    tiada_ralat(pg); pn.close(); pg.close()
+    return 'semua togol, sasaran, pemasa & segerak dua hala'
+
+@ujian('18 Simulasi dari panel (ditanda UJIAN, tak dikira)')
+def u18(ctx):
+    pg = buka(ctx)
+    pn = ctx.new_page(); pn.goto(PANEL); pn.wait_for_timeout(300)
+    pn.fill('#nama', 'Tester')
+    for dm in ['1', '5', '30', '100', '500']:
+        pn.click(f'[data-g="{dm}"]:not([data-n])'); pg.wait_for_timeout(120)
+    pn.click('[data-n="5"]'); pg.wait_for_timeout(120)
+    q = pg.evaluate('__G.queue.length')
+    assert q == 10, f'patut 10 goreng beratur, dapat {q}'
+    assert pg.evaluate('__G.queue.every(x=>x.uji)')
+    assert pg.evaluate('__G.notis.length') >= 1 and pg.evaluate('__G.notis[0].uji') is True
+    pn.click('#like'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__G.panas') > .2
+    langkah(pg, 2)
+    pn.fill('#nama', ''); pn.click('[data-k="kicap"]'); pg.wait_for_timeout(150)
+    assert pg.evaluate('__G.kuali.some(s=>(s.top||[]).includes("kicap"))')
+    langkah(pg, .6); skrin(pg, '18_simulasi')
+    pn.click('#angkat'); pg.wait_for_timeout(150); langkah(pg, 1)
+    pg.evaluate('__S.auto=true'); langkah(pg, 40)
+    assert pg.evaluate('__S.jumlah') == 0, 'goreng UJIAN tak patut dikira'
+    assert pg.evaluate('Object.keys(__S.pelanggan).length') == 0, 'UJIAN masuk Pelanggan Setia'
+    assert pg.evaluate('__G.dulang.length') > 0
+    tiada_ralat(pg); pn.close(); pg.close()
+    return '10 goreng uji, like, kicap, angkat; tiada kiraan palsu'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18]
 
 if __name__ == '__main__':
     with sync_playwright() as p:

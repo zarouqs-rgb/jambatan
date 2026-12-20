@@ -15,6 +15,9 @@ dengan SPACE. Data acara dibaca daripada TikFinity (`ws://localhost:21213`) saha
 - Like = api dapur makin marak (masak lebih laju).
 - Komen `sos` / `cili` / `sambal`, `kicap`, `mayo` = sos atas goreng penonton itu sendiri.
 - Pelanggan Setia no.1 dapat pinggan emas.
+- Ciri dalam game (ON/OFF): notis hadiah, bar sasaran goreng, pemasa, Pelanggan Setia, kiraan, suapan, info, bunyi, auto angkat.
+- `kawalan.html` = panel kawalan dalam tetingkap berasingan (tak ditangkap dalam LIVE): ON/OFF, sasaran, pemasa,
+  dan simulasi hadiah/like/komen untuk uji sebelum LIVE (ditanda UJIAN, tak dikira).
 - Kekunci: SPACE/Enter/▲ angkat · ◀ ▶ pilih · A auto · M bunyi · L info · F skrin penuh · Ctrl+Shift+R kosongkan senarai.
 - Tiada suara/TTS, bunyi mati secara lalai, teks skrin tidak meminta gift/like/follow.
 
@@ -26,7 +29,7 @@ python -m playwright install chromium
 python goreng-live/ujian/ujian_penuh.py
 ```
 
-16 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
+18 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
 sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian tekanan 3 minit, mod uji
-& nisbah 9:16). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
+& nisbah 9:16, panel kawalan, simulasi). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
 di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).

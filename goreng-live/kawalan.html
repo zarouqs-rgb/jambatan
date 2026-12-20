@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kawalan Goreng LIVE</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#1b120c;color:#f5e9dc;font:15px/1.35 "Segoe UI",Arial,sans-serif;padding:12px}
+  h1{font-size:18px;margin:0 0 4px;color:#ffd54f}
+  .nota{font-size:12px;color:#c9b39c;margin:0 0 10px}
+  .kad{background:#2a1c12;border:1px solid #4a3220;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .kad h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ffb74d;margin:0 0 8px}
+  .status{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:14px}
+  .titik{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff5252;margin-right:6px;vertical-align:middle}
+  .titik.on{background:#7cff6b}
+  .baris{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #3a281a}
+  .baris:first-of-type{border-top:0}
+  .tog{min-width:74px;padding:6px 10px;border-radius:20px;border:0;font-weight:700;cursor:pointer;background:#5b4636;color:#d7c4b2}
+  .tog.on{background:#43a047;color:#fff}
+  .sub{font-size:12px;color:#b9a48f}
+  button.b{background:#6d4c33;color:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:600;cursor:pointer}
+  button.b:hover{filter:brightness(1.15)}
+  button.b.merah{background:#8e2b20}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  input[type=number],input[type=text]{width:70px;background:#140d08;color:#fff;border:1px solid #5b4636;border-radius:6px;padding:6px}
+  input[type=text]{width:100%}
+  .uji{border-color:#7b5d1a;background:#2b2210}
+  .amaran{font-size:12px;color:#ffcc80;margin:0 0 8px}
+  .besar{font-size:20px;font-weight:800;color:#fff}
+</style>
+</head>
+<body>
+<h1>🍳 Kawalan Goreng LIVE</h1>
+<p class="nota">Tetingkap ini untuk kau sahaja. Jangan tangkap dalam LIVE Studio (tangkap tetingkap "Goreng LIVE" sahaja).</p>
+
+<div class="kad">
+  <h2>Status</h2>
+  <div class="status">
+    <div><span class="titik" id="sGame"></span>Game</div>
+    <div><span class="titik" id="sTf"></span>TikFinity</div>
+    <div>Dah digoreng: <b id="sJumlah">–</b></div>
+    <div>Sasaran: <b id="sGoal">–</b></div>
+    <div>Pemasa: <b id="sBaki">–</b></div>
+    <div>Beratur: <b id="sBeratur">–</b></div>
+  </div>
+</div>
+
+<div class="kad">
+  <h2>Paparan (ON / OFF)</h2>
+  <div id="togol"></div>
+</div>
+
+<div class="kad">
+  <h2>Sasaran goreng</h2>
+  <div class="baris"><span>Sasaran</span><span><input type="number" id="sasaran" min="1" max="9999"> goreng</span></div>
+  <div class="baris"><span class="sub">Kira dari 0 semula (jumlah keseluruhan tak hilang)</span><button class="b" id="goalSemula">Mula semula</button></div>
+</div>
+
+<div class="kad">
+  <h2>Pemasa</h2>
+  <div class="baris"><span>Tempoh</span><span><input type="number" id="minit" min="1" max="600"> minit</span></div>
+  <div class="baris"><span class="besar" id="pBaki">15:00</span>
+    <span><button class="b" id="pMula">▶ Mula</button> <button class="b" id="pSemula">↺ Set semula</button></span></div>
+</div>
+
+<div class="kad uji">
+  <h2>Simulasi (uji sebelum Go LIVE)</h2>
+  <p class="amaran">Ditanda <b>(UJIAN)</b> dalam game dan TIDAK dikira dalam Pelanggan Setia, Dah Digoreng atau sasaran. Elak guna semasa LIVE supaya penonton tak nampak hadiah palsu.</p>
+  <div class="baris"><span>Nama penonton</span><span style="width:60%"><input type="text" id="nama" placeholder="kosong = nama rawak"></span></div>
+  <div class="grid3" style="margin-top:6px">
+    <button class="b" data-g="1">Cucur (1)</button>
+    <button class="b" data-g="5">Pisang (5)</button>
+    <button class="b" data-g="30">Lekor (30)</button>
+    <button class="b" data-g="100">Ayam (100)</button>
+    <button class="b" data-g="500">Raja 👑 (500)</button>
+    <button class="b" data-g="1" data-n="5">Combo Cucur x5</button>
+  </div>
+  <div class="grid" style="margin-top:6px">
+    <button class="b" id="like">❤ Like x20</button>
+    <button class="b" id="likeBanyak">🔥 Like x200</button>
+  </div>
+  <div class="grid3" style="margin-top:6px">
+    <button class="b" data-k="sos cili">Komen: sos</button>
+    <button class="b" data-k="kicap">Komen: kicap</button>
+    <button class="b" data-k="mayo">Komen: mayo</button>
+  </div>
+</div>
+
+<div class="kad">
+  <h2>Lain-lain</h2>
+  <div class="grid">
+    <button class="b" id="angkat">⬆ Angkat goreng (SPACE)</button>
+    <button class="b merah" id="kosong">Kosongkan pelanggan</button>
+  </div>
+</div>
+
+<script>
+var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_status';
+var TOGOL=[
+  ['alert','Notis hadiah','gambar + nama + "Terima kasih!" di atas (kekunci N)'],
+  ['goal','Bar sasaran goreng','kekunci G'],
+  ['timer','Pemasa','kekunci T mula/jeda, Shift+T set semula'],
+  ['pelanggan','Pelanggan Setia (top 3)','kekunci P'],
+  ['kiraan','Kotak "Dah Digoreng"',''],
+  ['feed','Suapan hadiah (3 baris)',''],
+  ['info','Info jenis goreng (bawah)','kekunci L'],
+  ['sound','Bunyi efek','kekunci M · mati setiap kali game dibuka'],
+  ['auto','Auto angkat','kekunci A · lebih baik kau angkat sendiri']
+];
+function baca(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
+function C(){return baca(CIRI_KEY,{})}
+function tulis(ubah){var c=C();ubah(c);localStorage.setItem(CIRI_KEY,JSON.stringify(c));lukis()}
+function cmd(c,data){localStorage.setItem(CMD_KEY,JSON.stringify({id:Date.now()+'-'+Math.random(),cmd:c,data:data||{}}))}
+function bakiDari(c){return c.timerMula?Math.max(0,(c.timerBaki||0)-(Date.now()-c.timerMula)):(c.timerBaki||0)}
+function mmss(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+
+var box=document.getElementById('togol');
+TOGOL.forEach(function(t){var d=document.createElement('div');d.className='baris';
+  d.innerHTML='<div><div>'+t[1]+'</div>'+(t[2]?'<div class="sub">'+t[2]+'</div>':'')+'</div><button class="tog" data-c="'+t[0]+'">OFF</button>';box.appendChild(d)});
+box.addEventListener('click',function(e){var k=e.target.getAttribute('data-c');if(!k)return;tulis(function(c){c[k]=!c[k]})});
+
+function lukis(){var c=C();
+  document.querySelectorAll('.tog').forEach(function(b){var on=!!c[b.getAttribute('data-c')];b.classList.toggle('on',on);b.textContent=on?'ON':'OFF'});
+  var s=document.getElementById('sasaran');if(document.activeElement!==s)s.value=c.sasaran||50;
+  var m=document.getElementById('minit');if(document.activeElement!==m)m.value=c.minit||15;
+  document.getElementById('pBaki').textContent=bakiDari(c)<=0?'TAMAT':mmss(bakiDari(c));
+  document.getElementById('pMula').textContent=c.timerMula?'⏸ Jeda':'▶ Mula';
+  var st=baca(STATUS_KEY,{}),hidup=st.ts&&Date.now()-st.ts<3500;
+  document.getElementById('sGame').classList.toggle('on',!!hidup);
+  document.getElementById('sTf').classList.toggle('on',!!(hidup&&st.tf));
+  document.getElementById('sJumlah').textContent=hidup?st.jumlah:'–';
+  document.getElementById('sGoal').textContent=hidup?st.goal+' / '+(c.sasaran||50):'–';
+  document.getElementById('sBaki').textContent=bakiDari(c)<=0?'TAMAT':mmss(bakiDari(c));
+  document.getElementById('sBeratur').textContent=hidup?st.beratur:'–';
+}
+document.getElementById('sasaran').addEventListener('change',function(){var v=Math.max(1,Math.min(9999,+this.value||50));tulis(function(c){c.sasaran=v;c.goal=true})});
+document.getElementById('goalSemula').onclick=function(){var st=baca(STATUS_KEY,{});tulis(function(c){c.goalMula=(st.jumlah||0);c.goal=true})};
+document.getElementById('minit').addEventListener('change',function(){var v=Math.max(1,Math.min(600,+this.value||15));tulis(function(c){c.minit=v;if(!c.timerMula)c.timerBaki=v*60000})});
+document.getElementById('pMula').onclick=function(){tulis(function(c){if(c.timerMula){c.timerBaki=bakiDari(c);c.timerMula=0}else{if(!(c.timerBaki>0))c.timerBaki=(c.minit||15)*60000;c.timerMula=Date.now();c.timer=true}})};
+document.getElementById('pSemula').onclick=function(){tulis(function(c){c.timerMula=0;c.timerBaki=(c.minit||15)*60000})};
+
+var RAWAK=['Ali','Siti','Abu','Mei Ling','Raju','Kak Long','Pak Mat','Ah Chong','Kavitha','Zul'];
+function nama(){var v=document.getElementById('nama').value.trim();return v||RAWAK[Math.floor(Math.random()*RAWAK.length)]}
+var NAMA_GIFT={1:'Rose',5:'Finger Heart',30:'Doughnut',100:'Hand Hearts',500:'Money Gun'};
+document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){var dm=+b.getAttribute('data-g'),n=+(b.getAttribute('data-n')||1);
+  cmd('gift',{nickname:nama(),giftName:NAMA_GIFT[dm],diamondCount:dm,repeatCount:n})}});
+document.getElementById('like').onclick=function(){cmd('like',{nickname:nama(),likeCount:20})};
+document.getElementById('likeBanyak').onclick=function(){cmd('like',{nickname:nama(),likeCount:200})};
+document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var v=document.getElementById('nama').value.trim();cmd('komen',{nickname:v||'',comment:b.getAttribute('data-k')})}});
+document.getElementById('angkat').onclick=function(){cmd('angkat')};
+document.getElementById('kosong').onclick=function(){if(confirm('Kosongkan senarai Pelanggan Setia dan kiraan Dah Digoreng?'))cmd('kosong')};
+
+addEventListener('storage',function(e){if(e.key===CIRI_KEY)lukis()});
+setInterval(lukis,500);lukis();
+</script>
+</body>
+</html>
