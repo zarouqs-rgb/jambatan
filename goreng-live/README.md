@@ -12,6 +12,7 @@ dengan SPACE. Data acara dibaca daripada TikFinity (`ws://localhost:21213`) saha
 | 100+ | Ayam Goreng |
 | 500+ | Ayam Goreng Raja |
 
+- Setiap hadiah digoreng ikut bentuk hadiah itu (gambar hadiah dari TikFinity), saiz ikut nilai syiling.
 - Like = api dapur makin marak (masak lebih laju); setiap 100 like seorang = 1 Cucur Hati ❤ (boleh tukar/OFF dalam panel).
 - Komen `sos` / `cili` / `sambal`, `kicap`, `mayo` = sos atas goreng penonton itu sendiri.
 - Pelanggan Setia no.1 dapat pinggan emas; ahli langganan dapat pinggan ungu ⭐.
@@ -31,7 +32,7 @@ python -m playwright install chromium
 python goreng-live/ujian/ujian_penuh.py
 ```
 
-22 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
+23 kumpulan ujian (jenis goreng, combo, gambar profil, had kuali, SEMPURNA, tiada hangus, auto, like,
 sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian tekanan 3 minit, mod uji
-& nisbah 9:16, panel kawalan, simulasi, follow/share/langganan, tahap, like jadi cucur, butang muat semula). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
+& nisbah 9:16, panel kawalan, simulasi, follow/share/langganan, tahap, like jadi cucur, butang muat semula, bentuk hadiah). Laporan + tangkapan skrin di `goreng-live/ujian/hasil/`. GitHub Actions menjalankannya
 di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).

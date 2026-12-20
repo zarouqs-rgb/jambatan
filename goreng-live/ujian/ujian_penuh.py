@@ -529,7 +529,25 @@ def u22(ctx):
     pn.close(); pg.close()
     return 'dimuat semula, 3 goreng dikekalkan'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22]
+@ujian('23 Goreng ikut bentuk hadiah')
+def u23(ctx):
+    pg = buka(ctx)
+    pg.evaluate('terima("gift",{nickname:"Ali",userId:"a",giftName:"Rose",diamondCount:1,repeatCount:1,giftType:0})')
+    pg.evaluate('terima("gift",{nickname:"Siti",userId:"s",giftName:"Doughnut",diamondCount:30,repeatCount:1,giftType:0,giftPictureUrl:"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23e91e63%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2716%27 fill=%27white%27/%3E%3C/svg%3E"})')
+    pg.evaluate('terima("gift",{nickname:"Raju",userId:"r",giftName:"Hadiah Pelik",diamondCount:500,repeatCount:1,giftType:0})')
+    pg.evaluate('terima("gift",{nickname:"Abu",userId:"b",giftName:"Money Gun",diamondCount:500,repeatCount:1,giftType:0})')
+    q = pg.evaluate('__G.queue.map(x=>[x.who,x.g&&x.g.emoji,x.j.label])')
+    assert q[0] == ['Ali', '🌹', 'Rose Goreng'], q
+    assert q[1][1] == '🍩' and q[1][2] == 'Doughnut Goreng', q
+    assert q[2][1] is None and q[2][2] == 'Ayam Goreng Raja', 'hadiah tak dikenali guna bentuk biasa'
+    pg.evaluate('__S.auto=false'); langkah(pg, 4); skrin(pg, '23_bentuk_hadiah')
+    pg.evaluate('__G.kuali.forEach(s=>s.c=1)'); pg.evaluate('__S.auto=true'); langkah(pg, 12)
+    assert pg.evaluate('__G.dulang.some(o=>o.g&&o.g.emoji==="🌹")')
+    pg.evaluate('__C.bentukHadiah=false'); langkah(pg, .3)
+    tiada_ralat(pg); pg.close()
+    return 'Rose/Doughnut/Money Gun ikut bentuk, tak dikenali = biasa'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20, u21, u22, u23]
 
 if __name__ == '__main__':
     with sync_playwright() as p:
