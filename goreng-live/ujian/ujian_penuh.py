@@ -475,7 +475,28 @@ def u19(ctx):
     tiada_ralat(pg); pn.close(); pg.close()
     return 'follow sekali, share had, ahli disimpan, uji sementara, togol OK'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19]
+@ujian('20 Tahap pelanggan ikut syiling')
+def u20(ctx):
+    pg = buka(ctx)
+    assert pg.evaluate('tahapOf("Ali").nama') == 'Pelanggan'
+    hadiah(pg, 'Ali', 30, 3)
+    assert pg.evaluate('tahapOf("Ali").nama') == 'Pelanggan', 'bawah 100 masih biasa'
+    hadiah(pg, 'Ali', 30)
+    assert pg.evaluate('tahapOf("Ali").nama') == 'Pelanggan Tetap'
+    assert pg.evaluate('__G.feed.some(f=>f.text.includes("naik tahap"))')
+    hadiah(pg, 'Siti', 500); hadiah(pg, 'Raju', 1000, 2)
+    assert pg.evaluate('tahapOf("Siti").nama') == 'Pelanggan VIP'
+    assert pg.evaluate('tahapOf("Raju").nama') == 'Sultan Gerai'
+    # simulasi dikira sementara sahaja
+    pg.evaluate('terima("gift",{nickname:"Tester",diamondCount:500,repeatCount:1,uji:true,giftType:0,userId:"u"})')
+    assert pg.evaluate('tahapOf("Tester",true).nama') == 'Pelanggan VIP'
+    assert pg.evaluate('tahapOf("Tester").nama') == 'Pelanggan'
+    pg.evaluate('__S.auto=true'); langkah(pg, 30); skrin(pg, '20_tahap')
+    pg.evaluate('__C.tahap=false'); langkah(pg, .2)
+    tiada_ralat(pg); pg.close()
+    return 'Tetap 100, VIP 500, Sultan 2000; uji tak kekal'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19, u20]
 
 if __name__ == '__main__':
     with sync_playwright() as p:
