@@ -38,4 +38,4 @@ sos, simpanan, kekunci, WebSocket TikFinity palsu, peraturan teks skrin, ujian t
 di Linux dan Windows (`.github/workflows/ujian-goreng-live.yml`).
 
 ## Bunyi
-Rakaman domain awam dari Wikimedia Commons: "Frying fries going in and out of oil.ogg" (ezwa) dan "Zzrrrp sizzle.ogg" (stephan), dipotong dan dijadikan gelung.
+Rakaman domain awam dari Wikimedia Commons: "Frying fries going in and out of oil.ogg" (ezwa), dipotong dan dijadikan gelung.
