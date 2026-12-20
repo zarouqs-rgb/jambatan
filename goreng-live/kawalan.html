@@ -86,6 +86,12 @@
     <button class="b" data-k="kicap">Komen: kicap</button>
     <button class="b" data-k="mayo">Komen: mayo</button>
   </div>
+  <div class="grid3" style="margin-top:6px">
+    <button class="b" data-s="follow">Follow</button>
+    <button class="b" data-s="share">Share</button>
+    <button class="b" data-s="subscribe">Langganan ⭐</button>
+  </div>
+  <p class="amaran" style="margin-top:8px">Simulasi Langganan hanya sementara (hilang bila game ditutup). Ahli sebenar dari TikFinity disimpan.</p>
 </div>
 
 <div class="kad">
@@ -101,6 +107,8 @@ var CIRI_KEY='gorengLive_ciri',CMD_KEY='gorengLive_cmd',STATUS_KEY='gorengLive_s
 var TOGOL=[
   ['alert','Notis hadiah','gambar + nama + "Terima kasih!" di atas (kekunci N)'],
   ['goal','Bar sasaran goreng','kekunci G'],
+  ['sosial','Follow & share dalam suapan','"Ali singgah di gerai", "Siti kongsi gerai ni" (share = api marak)'],
+  ['ahli','Ahli langganan: pinggan ungu ⭐','subscriber dapat pinggan khas'],
   ['timer','Pemasa','kekunci T mula/jeda, Shift+T set semula'],
   ['pelanggan','Pelanggan Setia (top 3)','kekunci P'],
   ['kiraan','Kotak "Dah Digoreng"',''],
@@ -149,8 +157,9 @@ document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){v
 document.getElementById('like').onclick=function(){cmd('like',{nickname:nama(),likeCount:20})};
 document.getElementById('likeBanyak').onclick=function(){cmd('like',{nickname:nama(),likeCount:200})};
 document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var v=document.getElementById('nama').value.trim();cmd('komen',{nickname:v||'',comment:b.getAttribute('data-k')})}});
+document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){cmd(b.getAttribute('data-s'),{nickname:nama()})}});
 document.getElementById('angkat').onclick=function(){cmd('angkat')};
-document.getElementById('kosong').onclick=function(){if(confirm('Kosongkan senarai Pelanggan Setia dan kiraan Dah Digoreng?'))cmd('kosong')};
+document.getElementById('kosong').onclick=function(){if(confirm('Kosongkan senarai Pelanggan Setia, ahli dan kiraan Dah Digoreng?'))cmd('kosong')};
 
 addEventListener('storage',function(e){if(e.key===CIRI_KEY)lukis()});
 setInterval(lukis,500);lukis();

@@ -449,7 +449,33 @@ def u18(ctx):
     tiada_ralat(pg); pn.close(); pg.close()
     return '10 goreng uji, like, kicap, angkat; tiada kiraan palsu'
 
-SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18]
+@ujian('19 Follow, share & langganan (ahli pinggan ungu)')
+def u19(ctx):
+    pg = buka(ctx)
+    ev = lambda e, d: pg.evaluate('([e,d])=>terima(e,d)', [e, d])
+    ev('follow', {'nickname': 'Ali'}); ev('follow', {'nickname': 'Ali'})
+    assert pg.evaluate('__G.feed.filter(f=>f.text.includes("singgah")).length') == 1, 'follow berganda'
+    ev('social', {'nickname': 'Abu', 'displayType': 'pm_mt_msg_viewer_follow'})
+    assert pg.evaluate('__G.feed[0].text').startswith('Abu singgah')
+    p0 = pg.evaluate('__G.panas'); ev('share', {'nickname': 'Siti'}); ev('share', {'nickname': 'Siti'})
+    assert pg.evaluate('__G.panas') - p0 > .2 and pg.evaluate('__G.panas') < p0 + .3, 'share had 30 s'
+    ev('subscribe', {'nickname': 'Zul'})
+    sv = json.loads(pg.evaluate('localStorage.getItem("gorengLive_v1")'))
+    assert sv['ahli'] == {'Zul': 1}, sv
+    pg.evaluate('__S.auto=true'); hadiah(pg, 'Zul', 5); hadiah(pg, 'Raju', 500); hadiah(pg, 'Ali', 1); langkah(pg, 25)
+    assert pg.evaluate('isAhli("Zul")') and not pg.evaluate('isAhli("Ali")')
+    skrin(pg, '19_ahli')
+    # simulasi langganan dari panel = sementara
+    pn = ctx.new_page(); pn.goto(PANEL); pn.fill('#nama', 'Tester'); pn.click('[data-s="subscribe"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate('isAhli("Tester")')
+    sv = json.loads(pg.evaluate('localStorage.getItem("gorengLive_v1")'))
+    assert 'Tester' not in sv['ahli'], 'simulasi langganan disimpan kekal'
+    pn.click('.tog[data-c="sosial"]'); pg.wait_for_timeout(150); n = pg.evaluate('__G.feed.length')
+    ev('follow', {'nickname': 'Baru'}); assert pg.evaluate('__G.feed.length') == n, 'sosial OFF masih keluar'
+    tiada_ralat(pg); pn.close(); pg.close()
+    return 'follow sekali, share had, ahli disimpan, uji sementara, togol OK'
+
+SEMUA = [u01, u02, u03, u04, u05, u06, u07, u08, u09, u10, u11, u12, u13, u14, u15, u16, u17, u18, u19]
 
 if __name__ == '__main__':
     with sync_playwright() as p:
